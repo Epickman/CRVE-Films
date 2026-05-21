@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Films | Boutique Studio</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Montserrat:wght@200;400&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --white:       #ffffff;
+            --black:       #000000;
+            --off-black:   #080808;
+            --glass:       rgba(255, 255, 255, 0.05);
+            --muted:       rgba(255, 255, 255, 0.45);
+            --border:      rgba(255, 255, 255, 0.10);
+            --accent:      #ffffff;
+            --accent-cold: #ffffff;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ─── VIDEO FIJO ─────────────────────────────────────── */
+        .v-container {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: var(--black);
+        }
+        #video-scroll {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        /* ─── NAV ────────────────────────────────────────────── */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 32px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;height: 110px;
+            background: rgba(0, 0, 0, 0.594);
+        }
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+        }
+        .nav-links {
+            display: flex;
+            gap: 36px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0.55;
+            transition: opacity 0.3s;
+        }
+        .nav-links a:hover { opacity: 1; }
+        .nav-app {
+            opacity: 1 !important;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            color: var(--accent-cold) !important;
+            transition: border-color 0.3s, background 0.3s !important;
+        }
+        .nav-app:hover {
+            background: rgba(74, 158, 255, 0.08) !important;
+            border-color: var(--accent-cold) !important;
+        }
+        .logoimg {
+            width: clamp(140px, 35vw, 260px);
+            height: auto;
+        }
+        /* ─── TIMECODE HUD ───────────────────────────────────── */
+        .timecode-hud {
+            position: fixed;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-100%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 101;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 2px;
+            pointer-events: none;
+        }
+        .rec-dot {
+            width: 5px;
+            height: 5px;
+            background: #ff3b3b;
+            border-radius: 50%;
+            animation: blink 1.4s ease-in-out infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.15; }
+        }
+        .tc-label {
+            color: var(--accent-cold);
+            font-weight: 500;
+            opacity: 0.7;
+        }
+        .timecode {
+            color: var(--accent-cold);
+            font-weight: 300;
+            font-variant-numeric: tabular-nums;
+            opacity: 0.8;
+        }
+
+        /* ─── HERO ───────────────────────────────────────────── */
+        .hero-section {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 5% 6%;
+        }
+        /* corner guides — referencia a visor de cámara */
+        .guide { position: absolute; width: 18px; height: 18px; opacity: 0.25; }
+        .guide.tl { top: 88px;  left:  5%; border-top:    1px solid #fff; border-left:  1px solid #fff; }
+        .guide.tr { top: 88px;  right: 5%; border-top:    1px solid #fff; border-right: 1px solid #fff; }
+        .guide.bl { bottom: 5%; left:  5%; border-bottom: 1px solid #fff; border-left:  1px solid #fff; }
+        .guide.br { bottom: 5%; right: 5%; border-bottom: 1px solid #fff; border-right: 1px solid #fff; }
+
+        .hero-text { max-width: 640px; }
+        .hero-tagline {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.6rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin: 0 0 14px;
+        }
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            font-weight: 300;
+            line-height: 1.15;
+            margin: 0 0 22px;
+        }
+        .hero-location {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 4px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin: 0;
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 48px;
+            right: 5%;
+            writing-mode: vertical-rl;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.52rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .scroll-hint::before {
+            content: '';
+            width: 1px;
+            height: 36px;
+            background: var(--muted);
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+        @keyframes scrollLine {
+            0%   { transform: scaleY(0); transform-origin: top; }
+            50%  { transform: scaleY(1); transform-origin: top; }
+            51%  { transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+
+        /* ─── CONTENIDO SCROLLABLE ───────────────────────────── */
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ─── MANIFESTO ──────────────────────────────────────── */
+        .manifesto-section {
+            padding: 140px 5% 120px;
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+        }
+        .manifesto-inner { max-width: 860px; }
+        .manifesto-rule {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 6px;
+            color: var(--muted);
+            margin-bottom: 48px;
+            text-transform: uppercase;
+        }
+        .manifesto-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.9rem, 4vw, 3.2rem);
+            font-weight: 300;
+            line-height: 1.25;
+            margin: 0 0 40px;
+        }
+        .manifesto-body {
+            font-size: 0.82rem;
+            font-weight: 200;
+            line-height: 1.85;
+            color: var(--muted);
+            max-width: 520px;
+            margin: 0;
+        }
+
+        /* ─── SERVICES ───────────────────────────────────────── */
+        .services-section {
+            padding: 120px 5%;
+            background: var(--off-black);
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 72px;
+        }
+        .section-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .section-rule {
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            background: var(--border);
+            border: 1px solid var(--border);
+            gap: 1px;
+        }
+        .service-card {
+            background: var(--off-black);
+            padding: 48px 32px;
+            transition: background 0.4s;
+            cursor: default;
+        }
+        .service-card:hover { background: rgba(255,255,255,0.025); }
+        .service-num {
+            display: block;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            color: var(--muted);
+            margin-bottom: 28px;
+            transition: color 0.3s;
+        }
+        .service-card:hover .service-num { color: var(--accent); }
+        .service-icon {
+            display: block;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            opacity: 0.4;
+            transition: opacity 0.3s;
+        }
+        .service-card:hover .service-icon { opacity: 0.9; }
+        .service-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.55rem;
+            font-weight: 300;
+            margin: 0 0 14px;
+            line-height: 1.2;
+        }
+        .service-card p {
+            font-size: 0.73rem;
+            font-weight: 200;
+            line-height: 1.75;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        /* ─── WORK PLACEHOLDER ───────────────────────────────── */
+        .work-section {
+            padding: 120px 5%;
+            background: var(--black);
+        }
+        .work-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2px;
+        }
+        .work-grid-row2 {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2px;
+            margin-top: 2px;
+        }
+        .work-item {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: flex-end;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        .work-item:hover { border-color: rgba(255,255,255,0.25); }
+        .work-item-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.3s;
+        }
+        .work-item:hover .work-item-label { color: var(--white); }
+        .work-coming {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.55rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.12);
+        }
+
+        /* ─── TECH LAYER ─────────────────────────────────────── */
+        .tech-layer-section {
+            padding: 140px 5%;
+            background: var(--black);
+            border-top: 1px solid var(--border);
+        }
+        .tech-intro {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+        .tech-eyebrow {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--accent-cold);
+            margin-bottom: 24px;
+            opacity: 0.8;
+        }
+        .tech-headline {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+            font-weight: 300;
+            color: var(--muted);
+            max-width: 560px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        .tech-headline strong {
+            color: var(--white);
+            font-style: normal;
+        }
+        .tech-card {
+            max-width: 740px;
+            margin: 0 auto;
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            padding: 64px;
+            position: relative;
+        }
+        /* borde superior con gradiente azul — referencia tecnológica */
+        .tech-card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-cold), transparent);
+            opacity: 0.6;
+        }
+        .tech-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+        .tech-brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--accent-cold);
+        }
+        .tech-badge {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: 1px solid rgba(74,158,255,0.4);
+            color: var(--accent-cold);
+            padding: 5px 12px;
+            opacity: 0.7;
+        }
+        .tech-card h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.9rem;
+            font-weight: 300;
+            margin: 0 0 16px;
+            line-height: 1.25;
+        }
+        .tech-card-desc {
+            font-size: 0.78rem;
+            font-weight: 200;
+            color: var(--muted);
+            line-height: 1.85;
+            margin-bottom: 40px;
+        }
+        .tech-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 48px;
+        }
+        .tech-feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1px;
+            color: var(--muted);
+        }
+        .tech-feature::before {
+            content: '—';
+            color: var(--accent-cold);
+            opacity: 0.6;
+            flex-shrink: 0;
+        }
+        .tech-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.62rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--white);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            padding: 14px 28px;
+            transition: border-color 0.3s, background 0.3s, gap 0.3s;
+        }
+        .tech-cta:hover {
+            border-color: var(--accent-cold);
+            background: rgba(74,158,255,0.06);
+            gap: 20px;
+        }
+
+        /* ─── FOOTER ─────────────────────────────────────────── */
+        footer {
+            background: var(--white);
+            color: var(--black);
+            padding: 100px 5%;
+            position: relative;
+            z-index: 2;
+        }
+        .footer-eyebrow {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            opacity: 0.4;
+            margin-bottom: 20px;
+        }
+        .footer-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.8rem, 7vw, 5.5rem);
+            font-weight: 300;
+            margin: 0 0 36px;
+            line-height: 1;
+        }
+        .footer-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--black);
+            text-decoration: none;
+            border: 1px solid rgba(0,0,0,0.25);
+            padding: 14px 28px;
+            margin-bottom: 80px;
+            transition: background 0.3s, color 0.3s, gap 0.3s;
+        }
+        .footer-cta:hover {
+            background: var(--black);
+            color: var(--white);
+            gap: 24px;
+        }
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 28px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.55rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.45;
+        }
+        .footer-social { display: flex; gap: 20px; }
+        .footer-social a {
+            color: var(--black);
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        .footer-social a:hover { opacity: 0.35; }
+
+        /* ─── EVENTOS ───────────────────────────────────────── */
+        .events-section {
+            padding: 120px 5%;
+            background: var(--black);
+            border-top: 1px solid var(--border);
+        }
+        .events-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+        }
+        .event-card {
+            background: var(--black);
+            padding: 48px 40px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 64px;
+            transition: background 0.4s;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+        .event-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.055) 40%,
+                rgba(255, 255, 255, 0.09) 50%,
+                rgba(255, 255, 255, 0.055) 60%,
+                transparent 100%
+            );
+            transform: translateX(-100%);
+            transition: transform 0.75s cubic-bezier(0.76, 0, 0.24, 1);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .event-card:hover::before { transform: translateX(100%); }
+        .event-card:hover { background: rgba(255,255,255,0.02); }
+        .event-info,
+        .countdown-display { position: relative; z-index: 1; }
+        .event-num {
+            display: block;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            color: var(--muted);
+            margin-bottom: 20px;
+            transition: color 0.3s;
+        }
+        .event-card:hover .event-num { color: var(--white); }
+        .event-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+            font-weight: 300;
+            margin: 0 0 16px;
+            line-height: 1.2;
+        }
+        .event-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.58rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .event-meta-sep { opacity: 0.35; }
+        .event-tag {
+            display: inline-block;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.48rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 4px 10px;
+            margin-top: 16px;
+        }
+        .countdown-display {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+        }
+        .countdown-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-width: 72px;
+        }
+        .countdown-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.8rem, 4vw, 3.8rem);
+            font-weight: 300;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            color: var(--white);
+            letter-spacing: -1px;
+        }
+        .countdown-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.48rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .countdown-sep {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--border);
+            padding-bottom: 18px;
+            font-weight: 300;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        /* ─── NAV HAMBURGER ──────────────────────────────────── */
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+        }
+        .nav-toggle span {
+            display: block;
+            width: 24px;
+            height: 1px;
+            background: var(--white);
+            transition: transform 0.35s, opacity 0.25s;
+        }
+        nav.nav-open .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        nav.nav-open .nav-toggle span:nth-child(2) { opacity: 0; }
+        nav.nav-open .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* ─── RESPONSIVE ─────────────────────────────────────── */
+        @media (max-width: 960px) {
+            .services-grid      { grid-template-columns: repeat(3, 1fr); }
+            .tech-features      { grid-template-columns: 1fr; }
+            .tech-card          { padding: 40px 32px; }
+            .work-grid,
+            .work-grid-row2     { grid-template-columns: 1fr; }
+            .event-card         { grid-template-columns: 1fr; gap: 32px; }
+            .manifesto-section  { padding: 100px 5% 80px; }
+            .tech-layer-section { padding: 100px 5%; }
+            .section-header     { margin-bottom: 52px; }
+        }
+        @media (max-width: 768px) {
+            nav { padding: 20px 5%; height: 80px; }
+            .guide.tl, .guide.tr { top: 68px; }
+            .timecode-hud { top: 26px; }
+            .nav-toggle { display: flex; }
+            .nav-links {
+                display: none;
+                position: fixed;
+                top: 80px; left: 0; right: 0; bottom: 0;
+                background: rgba(0, 0, 0, 0.97);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 40px;
+                z-index: 99;
+            }
+            nav.nav-open .nav-links { display: flex; }
+            nav.nav-open .nav-links a { font-size: 0.72rem; letter-spacing: 5px; opacity: 0.75; }
+            .nav-app { display: inline-flex !important; opacity: 1 !important; }
+        }
+        @media (max-width: 600px) {
+            .services-grid      { grid-template-columns: 1fr; }
+            .timecode-hud       { display: none; }
+            .scroll-hint        { display: none; }
+            .guide              { display: none; }
+            .manifesto-rule     { overflow: hidden; white-space: nowrap; }
+            .manifesto-section  { padding: 80px 5% 60px; }
+            .services-section   { padding: 80px 5%; }
+            .work-section       { padding: 80px 5%; }
+            .tech-layer-section { padding: 80px 5%; }
+            .events-section     { padding: 80px 5%; }
+            footer              { padding: 60px 5% 48px; }
+            .footer-cta         { margin-bottom: 48px; }
+            .footer-bottom      { flex-direction: column; gap: 16px; text-align: center; }
+            .tech-card          { padding: 28px 20px; }
+            .tech-card-top      { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .event-card         { padding: 28px 16px; }
+            .section-header     { margin-bottom: 40px; }
+            .tech-intro         { margin-bottom: 48px; }
+            .countdown-display  { gap: 10px; }
+            .countdown-value    { font-size: 2rem; }
+            .countdown-unit     { min-width: 40px; }
+            .countdown-sep      { font-size: 1.3rem; padding-bottom: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ① NAV -->
+    <nav>
+        <div class="logo"><img class="logoimg" src="img/LOGO.png" alt="Creative Films"></div>
+        <div class="nav-links">
+            <a href="#work">Work</a>
+            <a href="#studio">Studio</a>
+            <a href="#contact">Contacto</a>
+            <a href="https://apps.apple.com/us/app/creative-events/id6753777660" class="nav-app">Events App ↗</a>
+        </div>
+        <button class="nav-toggle" aria-label="Menú">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- ② TIMECODE HUD -->
+    <div class="timecode-hud">
+        <span class="rec-dot"></span>
+        <span class="tc-label">TC</span>
+        <span class="timecode">00:00:00:00</span>
+    </div>
+
+    <!-- ③ VIDEO FIJO -->
+    <div class="v-container">
+        <video id="video-scroll" playsinline muted preload="auto">
+            <source src="Renta_crvefilms.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- ④ CONTENIDO SCROLLABLE -->
+    <div class="content-wrapper">
+
+        <!-- HERO -->
+        <section class="hero-section">
+            <div class="guide tl"></div>
+            <div class="guide tr"></div>
+            <div class="guide bl"></div>
+            <div class="guide br"></div>
+
+            <div class="hero-text">
+                <p class="hero-tagline">Boutique Audiovisual </p>
+                <h1 class="hero-title">Somos una productora audiovisual que transforma eventos en piezas cinematográficas.</h1>
+                <p class="hero-location">Buenos Aires &middot; La Plata &middot; vonharv</p>
+            </div>
+            <div class="scroll-hint">Scroll</div>
+        </section>
+
+        <!-- MANIFESTO -->
+        <section class="manifesto-section" id="studio">
+            <div class="manifesto-inner reveal">
+                <p class="manifesto-rule">── CF ───────────────────────</p>
+                <p class="manifesto-quote">Mision</p>
+                <p class="manifesto-body">
+                    Crear piezas audiovisuales cinematográficas a partir de eventos reales, combinando narrativa, estética y dirección para transformar cada momento en una historia única.
+                </p>
+                <p class="manifesto-quote">Visión</p>
+                <p class="manifesto-body">
+                    Ser una productora referente en contenido audiovisual de eventos, reconocida por su mirada cinematográfica, su identidad estética y su capacidad de convertir experiencias en relatos memorables.
+                </p>
+            </div>
+        </section>
+
+        <!-- SERVICES -->
+        <section class="services-section" id="servicios">
+            <div class="section-header">
+                <span class="section-label">02 / Servicios</span>
+                <div class="section-rule"></div>
+            </div>
+            <div class="services-grid">
+                <div class="service-card reveal">
+                    <span class="service-num">01 /</span>
+                    <span class="service-icon">◎</span>
+                    <h3>PREPRODUCCIÓN</h3>
+                    <p>Cobertura cinematográfica de eventos, marcas y artistas. Equipos Sony, Canon y DJI con dirección de fotografía dedicada.</p>
+                </div>
+                <div class="service-card reveal">
+                    <span class="service-num">02 /</span>
+                    <span class="service-icon">◈</span>
+                    <h3>PRODUCCIÓN</h3>
+                    <p>Concepto visual, paleta de color y narrativa estética coherente con la identidad de cada proyecto y cada cliente.</p>
+                </div>
+                <div class="service-card reveal">
+                    <span class="service-num">03 /</span>
+                    <span class="service-icon">▣</span>
+                    <h3>POST-PRODUCCIÓN</h3>
+                    <p>Color grading cinematográfico, motion graphics, diseño sonoro y edición en Premiere Pro y DaVinci Resolve.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORK -->
+        <section class="work-section" id="work">
+            <div class="section-header">
+                <span class="section-label">03 / Work</span>
+                <div class="section-rule"></div>
+            </div>
+            <div class="work-grid">
+                <div class="work-item reveal">
+                    <div class="work-coming">Próximamente</div>
+                    <span class="work-item-label">Proyecto 01 · 2025</span>
+                </div>
+                <div class="work-item reveal">
+                    <div class="work-coming">Próximamente</div>
+                    <span class="work-item-label">Proyecto 02 · 2025</span>
+                </div>
+            </div>
+            <div class="work-grid-row2">
+                <div class="work-item reveal">
+                    <div class="work-coming">Próximamente</div>
+                    <span class="work-item-label">Proyecto 03 · 2024</span>
+                </div>
+                <div class="work-item reveal">
+                    <div class="work-coming">Próximamente</div>
+                    <span class="work-item-label">Proyecto 04 · 2024</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TECH LAYER -->
+        <section class="tech-layer-section" id="events">
+            <div class="tech-intro reveal">
+                <p class="tech-eyebrow">── Powered By ──</p>
+                <p class="tech-headline">
+                    No solo grabamos tu evento.<br>
+                    <strong>Lo gestionamos con tecnología propia.</strong>
+                </p>
+            </div>
+            <div class="tech-card reveal">
+                <div class="tech-card-top">
+                    <span class="tech-brand">Creative Events</span>
+                    <span class="tech-badge">Plataforma Propia</span>
+                </div>
+                <h3>Infraestructura tecnológica<br>para eventos en vivo</h3>
+                <p class="tech-card-desc">
+                    Mientras Creative Films captura cada momento con calidad cinematográfica,
+                    nuestra plataforma Creative Events gestiona la operación en tiempo real.
+                    Desde el check-in digital hasta el streaming en vivo — todo integrado, todo nuestro.
+                </p>
+                <div class="tech-features">
+                    <div class="tech-feature">Streaming en vivo RTSP</div>
+                    <div class="tech-feature">Check-in por código QR</div>
+                    <div class="tech-feature">Panel de control en tiempo real</div>
+                    <div class="tech-feature">Gestión de asistentes</div>
+                    <div class="tech-feature">Integración con cámaras en vivo</div>
+                    <div class="tech-feature">Reportes post-evento</div>
+                </div>
+                <a href="https://apps.apple.com/us/app/creative-events/id6753777660" class="tech-cta">Ver la plataforma →</a>
+            </div>
+        </section>
+
+        <!-- PRÓXIMOS EVENTOS -->
+        <section class="events-section" id="eventos">
+            <div class="section-header">
+                <span class="section-label">05 / Próximos Eventos</span>
+                <div class="section-rule"></div>
+            </div>
+            <div class="events-list" id="events-list"></div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer id="contact">
+            <p class="footer-eyebrow">06 / Contacto</p>
+            <div class="footer-title">Iniciemos<br>un proyecto</div>
+            <a href="mailto:hola@creativefilms.com" class="footer-cta">hola@creativefilms.com →</a>
+            <div class="footer-bottom">
+                <div>© 2026 Creative Films</div>
+                <div class="footer-social">
+                    <a href="https://www.instagram.com/crvefilms/?utm_source=ig_web_button_share_sheet">Instagram</a>
+                    <a href="https://www.tiktok.com/@creative.productora?is_from_webapp=1&sender_device=pc">TikTok</a>
+            
+                </div>
+                <div>Creative Events App ↗</div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hamburger menu toggle
+        const navToggle = document.querySelector('.nav-toggle');
+        const navEl = document.querySelector('nav');
+        navToggle.addEventListener('click', () => navEl.classList.toggle('nav-open'));
+        document.querySelectorAll('.nav-links a').forEach(a =>
+            a.addEventListener('click', () => navEl.classList.remove('nav-open'))
+        );
+
+        const video = document.querySelector('#video-scroll');
+
+        // 1 — Oscurecimiento del video al hacer scroll
+        gsap.fromTo(video,
+            { opacity: 1 },
+            {
+                opacity: 0.22,
+                scrollTrigger: {
+                    trigger: 'body',
+                    start: 'top top',
+                    end: '600px top',
+                    scrub: true
+                }
+            }
+        );
+
+        // 2 — Mapear currentTime del video al progreso de scroll
+        video.onloadedmetadata = function () {
+            gsap.to(video, {
+                currentTime: video.duration || 60,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: '.content-wrapper',
+                    start: 'top top',
+                    end: 'bottom bottom',
+                    scrub: 1.5
+                }
+            });
+        };
+
+        // 3 — Timecode HUD sincronizado con currentTime
+        function updateTimecode() {
+            const t  = video.currentTime || 0;
+            const h  = Math.floor(t / 3600);
+            const m  = Math.floor((t % 3600) / 60);
+            const s  = Math.floor(t % 60);
+            const fr = Math.floor((t % 1) * 24);
+            document.querySelector('.timecode').textContent =
+                `${pad(h)}:${pad(m)}:${pad(s)}:${pad(fr)}`;
+            requestAnimationFrame(updateTimecode);
+        }
+        function pad(n) { return String(n).padStart(2, '0'); }
+        requestAnimationFrame(updateTimecode);
+
+        // 4 — Reveal de secciones al entrar en viewport
+        document.querySelectorAll('.reveal').forEach(el => {
+            gsap.from(el, {
+                y: 60,
+                opacity: 0,
+                duration: 1.2,
+                ease: 'power2.out',
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 86%',
+                    toggleActions: 'play none none reverse'
+                }
+            });
+        });
+
+        // 5 — Animación de entrada del Hero
+        gsap.timeline({ delay: 0.3 })
+            .from('.hero-tagline',  { y: 18, opacity: 0, duration: 0.9, ease: 'power2.out' })
+            .from('.hero-title',    { y: 28, opacity: 0, duration: 1.1, ease: 'power2.out' }, '-=0.5')
+            .from('.hero-location', { y: 18, opacity: 0, duration: 0.8, ease: 'power2.out' }, '-=0.5')
+            .from('.scroll-hint',   { opacity: 0, duration: 0.8 }, '-=0.2')
+            .from('.guide',         { opacity: 0, scale: 0.4, stagger: 0.08, duration: 0.5, transformOrigin: 'center' }, '-=0.7');
+
+        // 6 — Fade-in del timecode
+        gsap.from('.timecode-hud', { opacity: 0, duration: 1.8, delay: 1.4 });
+
+        // 7 — Countdown timers para próximos eventos
+        function getCountdown(dateStr) {
+            const now    = new Date();
+            const target = new Date(dateStr);
+            if (target <= now) return { months: 0, days: 0, hours: 0, passed: true };
+            let months = (target.getFullYear() - now.getFullYear()) * 12 + (target.getMonth() - now.getMonth());
+            const base = new Date(now.getFullYear(), now.getMonth() + months, now.getDate(), now.getHours());
+            if (base > target) months--;
+            const origin   = new Date(now.getFullYear(), now.getMonth() + months, now.getDate(), now.getHours());
+            const remainMs = target - origin;
+            const days     = Math.floor(remainMs / 864e5);
+            const hours    = Math.floor((remainMs % 864e5) / 36e5);
+            return { months, days, hours, passed: false };
+        }
+
+        function updateCountdowns() {
+            document.querySelectorAll('.event-card[data-event-date]').forEach(card => {
+                const cd = getCountdown(card.dataset.eventDate);
+                card.querySelector('[data-unit="months"]').textContent = String(cd.months).padStart(2, '0');
+                card.querySelector('[data-unit="days"]').textContent   = String(cd.days).padStart(2, '0');
+                card.querySelector('[data-unit="hours"]').textContent  = String(cd.hours).padStart(2, '0');
+            });
+        }
+
+        updateCountdowns();
+        setInterval(updateCountdowns, 60000);
+    </script>
+</body><script type="module">
+  import { createClient } from 'https://esm.sh/@sanity/client'
+
+  const client = createClient({
+    projectId: 'rv9hvl8q', 
+    dataset: 'production',
+    useCdn: true,
+    apiVersion: '2024-05-14', 
+  })
+
+  async function getProjects() {
+    try {
+      // 1. Pedimos a Sanity los proyectos y "desempaquetamos" las URLs de los archivos
+      const query = `*[_type == "project"]{
+        title,
+        "posterUrl": poster.asset->url,
+        "videoUrl": videoFile.asset->url
+      }`;
+
+      const projects = await client.fetch(query);
+      console.log("Proyectos desde Sanity listos para usar:", projects);
+      
+      // 2. Buscamos la grilla "Work" en tu HTML actual
+      const workGrid = document.querySelector('.work-grid');
+      const workGridRow2 = document.querySelector('.work-grid-row2');
+      
+      if (!workGrid) return;
+
+      // Limpiamos los cuadros grises de "Próximamente" generados por Claude
+      workGrid.innerHTML = ''; 
+      if (workGridRow2) workGridRow2.style.display = 'none'; // Ocultamos la fila 2 estática
+
+      // 3. Recorremos los datos de Sanity y creamos los elementos visuales
+      projects.forEach(project => {
+        const item = document.createElement('div');
+        item.className = 'work-item reveal'; // Mantenemos tus clases para la animación de GSAP
+        
+        // Preparamos el fondo visual: priorizamos el video si existe, si no, mostramos la imagen
+        let visualBackground = '';
+        if (project.videoUrl) {
+            visualBackground = `
+              <video autoplay loop muted playsinline 
+                     style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.4; transition: opacity 0.3s; z-index:0;">
+                <source src="${project.videoUrl}" type="video/mp4">
+              </video>`;
+        } else if (project.posterUrl) {
+            visualBackground = `
+              <img src="${project.posterUrl}" alt="${project.title}" 
+                   style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.4; transition: opacity 0.3s; z-index:0;">`;
+        }
+
+        // Inyectamos el fondo y el título usando los estilos originales de Creative Films
+        item.innerHTML = `
+          ${visualBackground}
+          <div style="position:relative; z-index:1; width: 100%; display: flex; justify-content: space-between; align-items: flex-end;">
+              <span class="work-item-label">${project.title || 'Proyecto Sin Título'}</span>
+          </div>
+        `;
+
+        // Efecto hover para iluminar el video/imagen cuando pasas el mouse
+        item.addEventListener('mouseenter', () => {
+            const media = item.querySelector('video, img');
+            if(media) media.style.opacity = '0.8';
+        });
+        item.addEventListener('mouseleave', () => {
+            const media = item.querySelector('video, img');
+            if(media) media.style.opacity = '0.4';
+        });
+        
+        // Agregamos el nuevo proyecto a la pantalla
+        workGrid.appendChild(item);
+      });
+
+    } catch (error) {
+      console.error("Error al conectar con Sanity o al renderizar:", error);
+    }
+  }
+
+  getProjects();
+
+  async function getEvents() {
+    try {
+      const query = `*[_type == "event"] | order(date asc) {
+        _id, name, date, location, tag
+      }`;
+      const events = await client.fetch(query);
+      const list = document.getElementById('events-list');
+      if (!list || events.length === 0) return;
+
+      list.innerHTML = events.map((ev, i) => {
+        const num      = String(i + 1).padStart(2, '0');
+        const dateLabel = new Date(ev.date).toLocaleDateString('es-AR', {
+          day: '2-digit', month: 'short', year: 'numeric'
+        });
+        return `
+          <div class="event-card reveal" data-event-date="${ev.date}">
+            <div class="event-info">
+              <span class="event-num">${num} /</span>
+              <h3 class="event-name">${ev.name}</h3>
+              <div class="event-meta">
+                <span>${dateLabel}</span>
+                ${ev.location ? `<span class="event-meta-sep">·</span><span>${ev.location}</span>` : ''}
+              </div>
+              ${ev.tag ? `<span class="event-tag">${ev.tag}</span>` : ''}
+            </div>
+            <div class="countdown-display">
+              <div class="countdown-unit">
+                <span class="countdown-value" data-unit="months">--</span>
+                <span class="countdown-label">Meses</span>
+              </div>
+              <div class="countdown-sep">/</div>
+              <div class="countdown-unit">
+                <span class="countdown-value" data-unit="days">--</span>
+                <span class="countdown-label">Días</span>
+              </div>
+              <div class="countdown-sep">/</div>
+              <div class="countdown-unit">
+                <span class="countdown-value" data-unit="hours">--</span>
+                <span class="countdown-label">Horas</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Arrancar contadores para los nuevos elementos
+      updateCountdowns();
+
+      // Registrar animaciones reveal para los elementos recién creados
+      list.querySelectorAll('.reveal').forEach(el => {
+        gsap.from(el, {
+          y: 60, opacity: 0, duration: 1.2, ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 86%', toggleActions: 'play none none reverse' }
+        });
+      });
+      ScrollTrigger.refresh();
+
+    } catch (error) {
+      console.error('Error al cargar eventos desde Sanity:', error);
+    }
+  }
+
+  getEvents();
+</script>   
+</html>
